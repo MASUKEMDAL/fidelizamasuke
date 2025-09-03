@@ -3,24 +3,131 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Sistema de Fidelidade</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Masuke Drinks - Sistema de Fidelidade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/main.css" />
 </head>
 <body>
-  <div class="container">
-    <h1>Fidelidade - Distribuidora de Bebidas</h1>
+  <header class="header">
+    <div class="header-content">
+      <div class="logo-section">
+        <img src="assets/Logo.jpg" alt="Masuke Drinks" class="logo" />
+        <div class="brand-info">
+          <h1 class="brand-name">Masuke Drinks</h1>
+          <p class="brand-subtitle">Sistema de Fidelidade</p>
+        </div>
+      </div>
+    </div>
+  </header>
 
-    <form id="form">
-      <input type="text" id="nome" placeholder="Nome do Cliente" required />
-      <input type="tel" id="telefone" placeholder="Telefone" required />
-      <input type="number" id="valorCompra" placeholder="Valor da Compra (R$)" required />
-      <button type="submit">Registrar Compra</button>
-    </form>
+  <main class="main-content">
+    <div class="container">
+      <!-- Seção de Busca de Cliente -->
+      <section class="search-section">
+        <h2>Consultar Pontuação</h2>
+        <div class="search-form">
+          <input type="tel" id="buscarTelefone" placeholder="Digite seu telefone para consultar pontos" class="search-input" />
+          <button type="button" id="buscarBtn" class="btn btn-secondary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            Buscar
+          </button>
+        </div>
+        <div id="resultadoBusca" class="search-result"></div>
+      </section>
 
-    <h2>Clientes Cadastrados</h2>
-    <div id="listaClientes"></div>
-  </div>
+      <!-- Seção de Registro (Admin) -->
+      <section class="admin-section">
+        <div class="section-header">
+          <h2>Registrar Nova Compra</h2>
+          <button id="toggleAdmin" class="btn btn-ghost">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <circle cx="12" cy="16" r="1"></circle>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            Área Administrativa
+          </button>
+        </div>
+        
+        <div id="adminPanel" class="admin-panel">
+          <form id="form" class="registration-form">
+            <div class="form-group">
+              <label for="nome">Nome do Cliente</label>
+              <input type="text" id="nome" placeholder="Digite o nome completo" required />
+            </div>
+            
+            <div class="form-group">
+              <label for="telefone">Telefone</label>
+              <input type="tel" id="telefone" placeholder="(11) 99999-9999" required />
+            </div>
+            
+            <div class="form-group">
+              <label for="valorCompra">Valor da Compra</label>
+              <div class="input-with-prefix">
+                <span class="prefix">R$</span>
+                <input type="number" id="valorCompra" placeholder="0,00" step="0.01" required />
+              </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+              Registrar Compra
+            </button>
+          </form>
+        </div>
+      </section>
 
-  <script src="script.js"></script>
+      <!-- Seção de Premiações -->
+      <section class="rewards-section">
+        <h2>Premiações Disponíveis</h2>
+        <div class="rewards-grid">
+          <div class="reward-card">
+            <div class="reward-icon">🥤</div>
+            <h3>Refrigerante Grátis</h3>
+            <p class="reward-points">100 pontos</p>
+            <p class="reward-description">Ganhe um refrigerante de sua escolha</p>
+          </div>
+          
+          <div class="reward-card">
+            <div class="reward-icon">🍺</div>
+            <h3>Cerveja Premium</h3>
+            <p class="reward-points">250 pontos</p>
+            <p class="reward-description">Cerveja premium da casa</p>
+          </div>
+          
+          <div class="reward-card">
+            <div class="reward-icon">🎁</div>
+            <h3>Kit Especial</h3>
+            <p class="reward-points">500 pontos</p>
+            <p class="reward-description">Kit com produtos selecionados</p>
+          </div>
+          
+          <div class="reward-card">
+            <div class="reward-icon">🏆</div>
+            <h3>Desconto 20%</h3>
+            <p class="reward-points">1000 pontos</p>
+            <p class="reward-description">20% de desconto na próxima compra</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lista de Clientes -->
+      <section class="clients-section">
+        <h2>Ranking de Clientes</h2>
+        <div id="listaClientes" class="clients-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="notification" class="notification"></div>
+
+  <script src="js/main.js"></script>
 </body>
 </html>
