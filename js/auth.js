@@ -1,4 +1,4 @@
-import { authHelpers, supabase } from './supabase.js';
+import { authHelpers, dbHelpers, supabase } from './supabase.js';
 
 class AuthManager {
   constructor() {
@@ -135,25 +135,45 @@ class AuthManager {
 
       <main class="main-content">
         <div class="container">
+          <!-- Banner Informativo -->
+          <div class="promo-banner">
+            <div class="promo-content">
+              <div class="promo-icon">🎁</div>
+              <div class="promo-text">
+                <h3>Promoções Especiais!</h3>
+                <p><strong>Compras acima de R$ 100</strong> ganham brinde automático! 🎉</p>
+                <p><strong>Ranking Mensal:</strong> Cliente com mais pontos no mês ganha 1 caixa de cerveja! 🍺</p>
+              </div>
+            </div>
+          </div>
+
           <!-- Painel do Cliente -->
           <section class="customer-dashboard">
             <div class="dashboard-header">
               <h2>Meus Pontos</h2>
               <div class="points-display-large">
                 <span class="points-number">${customerData.points}</span>
-                <span class="points-label">pontos</span>
+                <span class="points-label">pontos totais</span>
               </div>
             </div>
-            
+
             <div class="dashboard-stats">
+              <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-info">
+                  <span class="stat-value">${customerData.monthly_points || 0}</span>
+                  <span class="stat-label">Pontos do Mês</span>
+                </div>
+              </div>
+
               <div class="stat-card">
                 <div class="stat-icon">💰</div>
                 <div class="stat-info">
-                  <span class="stat-value">R$ ${customerData.total_spent}</span>
+                  <span class="stat-value">R$ ${parseFloat(customerData.total_spent || 0).toFixed(2)}</span>
                   <span class="stat-label">Total Gasto</span>
                 </div>
               </div>
-              
+
               <div class="stat-card">
                 <div class="stat-icon">📅</div>
                 <div class="stat-info">
@@ -164,6 +184,19 @@ class AuthManager {
             </div>
 
             <div id="nextRewardInfo" class="next-reward"></div>
+          </section>
+
+          <!-- Ranking Mensal -->
+          <section class="monthly-ranking-section">
+            <h2>🏆 Ranking Mensal</h2>
+            <p class="ranking-subtitle">O cliente com mais pontos no mês ganha 1 caixa de cerveja!</p>
+            <div id="monthlyRanking" class="ranking-list"></div>
+          </section>
+
+          <!-- Meus Brindes -->
+          <section class="gifts-section">
+            <h2>🎁 Meus Brindes</h2>
+            <div id="giftsList" class="gifts-list"></div>
           </section>
 
           <!-- Histórico de Compras -->
@@ -308,20 +341,22 @@ class AuthManager {
 
   async loadDashboardData() {
     try {
-      // Load customer data
       const { data: customerData } = await authHelpers.getCustomerData(this.currentUser.id);
-      
-      // Load purchases
+
       const { data: purchases } = await dbHelpers.getCustomerPurchases(this.currentUser.id);
       this.displayPurchases(purchases || []);
-      
-      // Load rewards
+
       const { data: rewards } = await dbHelpers.getRewards();
       this.displayRewards(rewards || [], customerData.points);
-      
-      // Show next reward info
+
       this.showNextRewardInfo(rewards || [], customerData.points);
-      
+
+      const { data: ranking } = await dbHelpers.getMonthlyRanking();
+      this.displayMonthlyRanking(ranking || [], this.currentUser.id);
+
+      const { data: gifts } = await dbHelpers.getCustomerGifts(this.currentUser.id);
+      this.displayGifts(gifts || []);
+
     } catch (error) {
       this.showNotification('Erro ao carregar dados', 'error');
     }
@@ -404,10 +439,10 @@ class AuthManager {
 
   async handleAdminPurchase(e) {
     e.preventDefault();
-    
+
     const phone = document.getElementById('customerPhone').value.replace(/\D/g, '');
     const amount = parseFloat(document.getElementById('purchaseAmount').value);
-    
+
     if (!phone || !amount || amount <= 0) {
       this.showNotification('Preencha todos os campos corretamente', 'error');
       return;
@@ -418,22 +453,23 @@ class AuthManager {
     submitBtn.disabled = true;
 
     try {
-      // Find customer by phone
       const { data: customer, error: customerError } = await dbHelpers.getCustomerByPhone(phone);
-      
+
       if (customerError || !customer) {
         this.showNotification('Cliente não encontrado', 'error');
         return;
       }
 
-      // Add purchase
       const result = await dbHelpers.addPurchase(customer.id, amount);
-      
+
       if (result.success) {
-        this.showNotification(`Compra registrada! Cliente ganhou ${result.pointsEarned} pontos.`, 'success');
+        let message = `Compra registrada! Cliente ganhou ${result.pointsEarned} pontos.`;
+        if (result.giftAwarded) {
+          message += ' 🎁 Brinde liberado!';
+        }
+        this.showNotification(message, 'success');
         document.getElementById('adminForm').reset();
-        
-        // Refresh data if it's the current user
+
         if (customer.id === this.currentUser.id) {
           await this.loadDashboardData();
         }
@@ -446,6 +482,81 @@ class AuthManager {
       submitBtn.classList.remove('loading');
       submitBtn.disabled = false;
     }
+  }
+
+  displayMonthlyRanking(ranking, currentUserId) {
+    const container = document.getElementById('monthlyRanking');
+
+    if (!ranking || ranking.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">🏆</div>
+          <h3>Ranking vazio</h3>
+          <p>Ainda não há pontuação este mês. Seja o primeiro!</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = ranking.map((customer, index) => {
+      const isCurrentUser = customer.id === currentUserId;
+      const position = index + 1;
+      const medal = position === 1 ? '🥇' : position === 2 ? '🥈' : position === 3 ? '🥉' : `${position}º`;
+
+      return `
+        <div class="ranking-item ${isCurrentUser ? 'current-user' : ''} ${position === 1 ? 'top-winner' : ''}">
+          <div class="ranking-position">${medal}</div>
+          <div class="ranking-info">
+            <div class="ranking-name">${customer.name}${isCurrentUser ? ' (Você)' : ''}</div>
+            <div class="ranking-phone">${this.formatPhoneDisplay(customer.phone)}</div>
+          </div>
+          <div class="ranking-points">
+            ${customer.monthly_points || 0} pts
+            ${position === 1 ? '<span class="winner-badge">🍺 Caixa de Cerveja</span>' : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  displayGifts(gifts) {
+    const container = document.getElementById('giftsList');
+
+    if (!gifts || gifts.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">🎁</div>
+          <h3>Nenhum brinde ainda</h3>
+          <p>Faça compras acima de R$ 100 para ganhar brindes automáticos!</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = gifts.map(gift => `
+      <div class="gift-item ${gift.claimed ? 'claimed' : ''}">
+        <div class="gift-icon">🎁</div>
+        <div class="gift-info">
+          <div class="gift-description">${gift.description}</div>
+          <div class="gift-details">
+            <span>Compra: R$ ${parseFloat(gift.purchases?.amount || 0).toFixed(2)}</span>
+            <span>${new Date(gift.created_at).toLocaleDateString('pt-BR')}</span>
+          </div>
+        </div>
+        <div class="gift-status">
+          ${gift.claimed ? '✅ Retirado' : '⏳ Disponível'}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  formatPhoneDisplay(phone) {
+    if (!phone) return '';
+    const cleaned = phone.replace(/\D/g, '');
+    if (cleaned.length === 11) {
+      return `(${cleaned.substring(0, 2)}) ${cleaned.substring(2, 7)}-${cleaned.substring(7)}`;
+    }
+    return phone;
   }
 
   formatPhone(e) {

@@ -93,41 +93,77 @@ export const dbHelpers = {
   },
 
   async addPurchase(customerId, amount) {
-    // Calculate points: 1 point for every R$ 5 spent (minimum R$ 10 for any points)
     let pointsEarned = 0;
     if (amount >= 10) {
       pointsEarned = Math.floor(amount / 5);
     }
 
+    const giftAwarded = amount >= 100;
+
     try {
-      // Add purchase record
       const { data: purchaseData, error: purchaseError } = await supabase
         .from('purchases')
         .insert([{
           customer_id: customerId,
           amount,
-          points_earned: pointsEarned
+          points_earned: pointsEarned,
+          gift_awarded: giftAwarded
         }])
         .select()
         .single();
 
       if (purchaseError) throw purchaseError;
 
-      // Update customer points and total spent
-      const { data: customerData, error: customerError } = await supabase
+      if (giftAwarded) {
+        const { error: giftError } = await supabase
+          .from('gifts')
+          .insert([{
+            purchase_id: purchaseData.id,
+            customer_id: customerId,
+            description: 'Brinde por compra acima de R$ 100'
+          }]);
+
+        if (giftError) console.error('Erro ao criar brinde:', giftError);
+      }
+
+      const { data: customerData, error: customerError } = await supabase.rpc('update_customer_purchase', {
+        p_customer_id: customerId,
+        p_points: pointsEarned,
+        p_amount: amount
+      });
+
+      if (customerError) {
+        const { data: fallbackData, error: fallbackError } = await supabase
+          .from('customers')
+          .select('*')
+          .eq('id', customerId)
+          .single();
+
+        if (!fallbackError) {
+          await supabase
+            .from('customers')
+            .update({
+              points: fallbackData.points + pointsEarned,
+              monthly_points: (fallbackData.monthly_points || 0) + pointsEarned,
+              total_spent: parseFloat(fallbackData.total_spent || 0) + parseFloat(amount),
+              last_purchase: new Date().toISOString()
+            })
+            .eq('id', customerId);
+        }
+      }
+
+      const { data: updatedCustomer } = await supabase
         .from('customers')
-        .update({
-          points: supabase.raw(`points + ${pointsEarned}`),
-          total_spent: supabase.raw(`total_spent + ${amount}`),
-          last_purchase: new Date().toISOString()
-        })
+        .select('*')
         .eq('id', customerId)
-        .select()
         .single();
 
-      if (customerError) throw customerError;
-
-      return { success: true, data: { purchase: purchaseData, customer: customerData }, pointsEarned };
+      return {
+        success: true,
+        data: { purchase: purchaseData, customer: updatedCustomer },
+        pointsEarned,
+        giftAwarded
+      };
     } catch (error) {
       return { success: false, error: error.message };
     }
@@ -159,6 +195,61 @@ export const dbHelpers = {
       .select('*')
       .eq('active', true)
       .order('points_required', { ascending: true });
+
+    return { data, error };
+  },
+
+  async getMonthlyRanking(month = null) {
+    if (!month) {
+      const now = new Date();
+      month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    const { data, error } = await supabase
+      .from('customers')
+      .select('id, name, phone, monthly_points')
+      .order('monthly_points', { ascending: false })
+      .limit(10);
+
+    return { data, error, month };
+  },
+
+  async getCustomerGifts(customerId) {
+    const { data, error } = await supabase
+      .from('gifts')
+      .select(`
+        *,
+        purchases (
+          amount,
+          created_at
+        )
+      `)
+      .eq('customer_id', customerId)
+      .order('created_at', { ascending: false });
+
+    return { data, error };
+  },
+
+  async getMonthlyWinner(month = null) {
+    if (!month) {
+      const now = new Date();
+      const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1);
+      month = `${lastMonth.getFullYear()}-${String(lastMonth.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    const { data, error } = await supabase
+      .from('monthly_winners')
+      .select(`
+        *,
+        customers (
+          name,
+          phone
+        )
+      `)
+      .eq('month', month)
+      .order('points_total', { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
     return { data, error };
   }

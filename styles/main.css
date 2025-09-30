@@ -748,3 +748,245 @@ input:focus-visible {
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* Banner Promocional */
+.promo-banner {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 20px rgba(251, 191, 36, 0.3);
+  border: 2px solid #fcd34d;
+}
+
+.promo-content {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.promo-icon {
+  font-size: 3rem;
+  flex-shrink: 0;
+}
+
+.promo-text h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #78350f;
+  margin-bottom: 0.75rem;
+}
+
+.promo-text p {
+  font-size: 1rem;
+  color: #92400e;
+  margin: 0.5rem 0;
+  line-height: 1.5;
+}
+
+/* Ranking Mensal */
+.monthly-ranking-section {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 2px solid #3b82f6;
+}
+
+.ranking-subtitle {
+  font-size: 1.1rem;
+  color: #1e40af;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+}
+
+.ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ranking-item {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 12px;
+  border: 2px solid #e0f2fe;
+  transition: all 0.3s ease;
+}
+
+.ranking-item:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+}
+
+.ranking-item.top-winner {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border-color: #fbbf24;
+  box-shadow: 0 4px 20px rgba(251, 191, 36, 0.3);
+}
+
+.ranking-item.current-user {
+  border-color: #3b82f6;
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+}
+
+.ranking-position {
+  font-size: 2rem;
+  font-weight: 700;
+  min-width: 60px;
+  text-align: center;
+}
+
+.ranking-info {
+  flex: 1;
+}
+
+.ranking-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 0.25rem;
+}
+
+.ranking-phone {
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.ranking-points {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #3b82f6;
+}
+
+.winner-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Seção de Brindes */
+.gifts-section {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 2px solid #fbbf24;
+}
+
+.gifts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.gift-item {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 12px;
+  border: 2px solid #fde68a;
+  transition: all 0.3s ease;
+}
+
+.gift-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.2);
+}
+
+.gift-item.claimed {
+  opacity: 0.7;
+  background: #f9fafb;
+}
+
+.gift-icon {
+  font-size: 2.5rem;
+}
+
+.gift-info {
+  flex: 1;
+}
+
+.gift-description {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 0.5rem;
+}
+
+.gift-details {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.gift-status {
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  background: #10b981;
+  color: white;
+}
+
+.gift-item.claimed .gift-status {
+  background: #64748b;
+}
+
+/* Responsividade para novas seções */
+@media (max-width: 768px) {
+  .promo-content {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .promo-icon {
+    font-size: 2.5rem;
+  }
+
+  .promo-text h3 {
+    font-size: 1.25rem;
+  }
+
+  .promo-text p {
+    font-size: 0.95rem;
+  }
+
+  .ranking-item {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .ranking-position {
+    font-size: 1.5rem;
+    min-width: 50px;
+  }
+
+  .ranking-points {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .gift-item {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .gift-details {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}
